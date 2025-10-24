@@ -143,7 +143,7 @@ extension DropdownDescribable {
 
 private struct SettingsView: View {
     @EnvironmentObject var timer: TBTimer
-    @ObservedObject private var launchAtLogin = LaunchAtLogin.observable
+    @State private var isLaunchAtLoginEnabled = LaunchAtLogin.isEnabled
 
     var body: some View {
         VStack {
@@ -209,7 +209,13 @@ private struct SettingsView: View {
                                        comment: "Start timer on launch label"))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }.toggleStyle(.switch)
-            Toggle(isOn: $launchAtLogin.isEnabled) {
+            Toggle(isOn: Binding(
+                get: { isLaunchAtLoginEnabled },
+                set: { newValue in
+                    isLaunchAtLoginEnabled = newValue
+                    LaunchAtLogin.isEnabled = newValue
+                }
+            )) {
                 Text(NSLocalizedString("SettingsView.launchAtLogin.label",
                                        comment: "Launch at login label"))
                     .frame(maxWidth: .infinity, alignment: .leading)
