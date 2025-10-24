@@ -122,6 +122,7 @@ private struct StartStopDropdown<E: CaseIterable & Hashable & DropdownDescribabl
         }
         .labelsHidden()
         .pickerStyle(.segmented)
+        .fixedSize()
     }
 }
 
@@ -171,13 +172,13 @@ private struct SettingsView: View {
             HStack {
                 Text(NSLocalizedString("SettingsView.startWith.label",
                                         comment: "Start with label"))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer()
                 StartStopDropdown(value: $timer.startWith)
             }
             HStack {
                 Text(NSLocalizedString("SettingsView.stopAfter.label",
                                         comment: "Stop after label"))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer()
                 StartStopDropdown(value: $timer.stopAfter)
             }
             Toggle(isOn: $timer.showTimerInMenuBar) {
@@ -300,7 +301,7 @@ struct TBPopoverView: View {
 
     private func GetLocalizedWidth() -> CGFloat {
         let widthString = NSLocalizedString("TBPopoverView.width", comment: "Width for the view")
-        return CGFloat(Double(widthString) ?? 255)
+        return CGFloat(Double(widthString) ?? 300)
     }
 
     private func TimerDisplayString() -> String {
