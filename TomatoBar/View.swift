@@ -122,6 +122,7 @@ private struct StartStopDropdown<E: CaseIterable & Hashable & DropdownDescribabl
         }
         .labelsHidden()
         .pickerStyle(.segmented)
+        .fixedSize()
     }
 }
 
@@ -143,7 +144,7 @@ extension DropdownDescribable {
 
 private struct SettingsView: View {
     @EnvironmentObject var timer: TBTimer
-    @ObservedObject private var launchAtLogin = LaunchAtLogin.observable
+    @State private var isLaunchAtLoginEnabled = LaunchAtLogin.isEnabled
 
     var body: some View {
         VStack {
@@ -171,13 +172,13 @@ private struct SettingsView: View {
             HStack {
                 Text(NSLocalizedString("SettingsView.startWith.label",
                                         comment: "Start with label"))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer()
                 StartStopDropdown(value: $timer.startWith)
             }
             HStack {
                 Text(NSLocalizedString("SettingsView.stopAfter.label",
                                         comment: "Stop after label"))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer()
                 StartStopDropdown(value: $timer.stopAfter)
             }
             Toggle(isOn: $timer.showTimerInMenuBar) {
@@ -209,7 +210,13 @@ private struct SettingsView: View {
                                        comment: "Start timer on launch label"))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }.toggleStyle(.switch)
-            Toggle(isOn: $launchAtLogin.isEnabled) {
+            Toggle(isOn: Binding(
+                get: { isLaunchAtLoginEnabled },
+                set: { newValue in
+                    isLaunchAtLoginEnabled = newValue
+                    LaunchAtLogin.isEnabled = newValue
+                }
+            )) {
                 Text(NSLocalizedString("SettingsView.launchAtLogin.label",
                                        comment: "Launch at login label"))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -294,7 +301,7 @@ struct TBPopoverView: View {
 
     private func GetLocalizedWidth() -> CGFloat {
         let widthString = NSLocalizedString("TBPopoverView.width", comment: "Width for the view")
-        return CGFloat(Double(widthString) ?? 255)
+        return CGFloat(Double(widthString) ?? 300)
     }
 
     private func TimerDisplayString() -> String {

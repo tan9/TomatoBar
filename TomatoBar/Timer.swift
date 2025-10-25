@@ -46,7 +46,7 @@ class TBTimer: ObservableObject {
     @AppStorage("toggleDoNotDisturb") var toggleDoNotDisturb = false {
         didSet {
             let state = toggleDoNotDisturb && stateMachine.state == .work && !paused
-            DispatchQueue.main.async(group: notificationGroup) { 
+            DispatchQueue.main.async(group: notificationGroup) {
                 _ = DoNotDisturbHelper.shared.set(state: state)
             }
         }
@@ -70,6 +70,7 @@ class TBTimer: ObservableObject {
     private var timerFormatter = DateComponentsFormatter()
     private var pausedTimeRemaining: TimeInterval = 0
     private var pausedPrevImage: NSImage?
+    private var activityToken: NSObjectProtocol?
     @Published var paused: Bool = false
     @Published var timeLeftString: String = ""
     @Published var timer: DispatchSourceTimer?
@@ -279,6 +280,9 @@ class TBTimer: ObservableObject {
     private func startTimer(seconds: Int) {
         finishTime = Date().addingTimeInterval(TimeInterval(seconds))
 
+        // Prevent App Nap while timer is running
+        startActivity()
+
         let queue = DispatchQueue(label: "Timer")
         timer = DispatchSource.makeTimerSource(flags: .strict, queue: queue)
         timer!.schedule(deadline: .now(), repeating: .seconds(1), leeway: .never)
@@ -290,6 +294,25 @@ class TBTimer: ObservableObject {
     private func stopTimer() {
         timer!.cancel()
         timer = nil
+
+        // End App Nap prevention
+        endActivity()
+    }
+
+    private func startActivity() {
+        if activityToken == nil {
+            activityToken = ProcessInfo.processInfo.beginActivity(
+                options: [.userInitiated, .idleSystemSleepDisabled],
+                reason: "Timer is running"
+            )
+        }
+    }
+
+    private func endActivity() {
+        if let token = activityToken {
+            ProcessInfo.processInfo.endActivity(token)
+            activityToken = nil
+        }
     }
 
     private func onTimerTick() {
